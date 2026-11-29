@@ -19,7 +19,7 @@ The `src/` UI is shared with its sibling `template-desktop-electron` (see
 
 | Tool                                                                                                     | Role                                                                                                             |
 | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [Tauri](https://v2.tauri.app) 2.12                                                                       | Desktop shell: Rust core + OS webview; bundler for app/dmg, msi/nsis, deb/rpm/AppImage                           |
+| [Tauri](https://v2.tauri.app) 2.13                                                                       | Desktop shell: Rust core + OS webview; bundler for app/dmg, msi/nsis, deb/rpm/AppImage                           |
 | [Rust](https://www.rust-lang.org) 1.100                                                                  | The shell's language. `rust-toolchain.toml` pins it the way `.nvmrc` pins Node                                   |
 | [Vite](https://vitejs.dev) 8                                                                             | UI dev server (HMR) and build                                                                                    |
 | [keyring](https://crates.io/crates/keyring) 4                                                            | OS keychain access (macOS Keychain, Windows Credential Manager, Linux Secret Service)                            |
