@@ -26,7 +26,7 @@ npm run dev                  # first run compiles the Rust dependencies
 
 ## Before pushing
 
-Run the same checks CI runs, in the same order:
+Run these before pushing. CI only runs lint and build, so tests are on you:
 
 ```bash
 npm run lint           # Biome: lint + format + import order
@@ -47,8 +47,8 @@ and the updater run.
 
 `.github/workflows/ci.yml` runs on every push to `main` and every PR. There are two jobs:
 
-- `ui`: lint → typecheck → build → test, with coverage thresholds.
-- `rust`: fmt → clippy → test, on Linux with the WebKitGTK dependencies.
+- `ui`: lint → build (the build script typechecks first).
+- `rust`: fmt → clippy, on Linux with the WebKitGTK dependencies. Clippy compiles every target.
 
 `release.yml` runs only on `v*` tags; see README → Releasing.
 
