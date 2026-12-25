@@ -103,6 +103,7 @@ src-tauri/
     window.rs            # the main window + navigation / new-window guards
     menu.rs              # native menu → "menu-action" events
     error.rs             # AppError → { kind, message }
+    panic_hook.rs        # writes panics to the log before the app aborts
     json_file.rs         # atomic, owner-only JSON writes
     commands/            # every #[tauri::command] the UI can call, one file per domain
   capabilities/default.json   # what the webview may call (our commands + event listen, nothing else)
@@ -124,9 +125,9 @@ Vue UI ──nativeApi──▶ invoke('secret_get', …) ──IPC──▶ #[t
 - **Views and stores call `nativeApi` only** (`src/api/native.api.ts`). It implements
   `NativeApi` from `src/types/native.types.ts` and turns rejections into `NativeError`s.
 - **Every capability is one of the app's own Rust commands:** secrets, settings, updates,
-  opening external links and app info. `build.rs` declares each command, which generates an
-  `allow-<command>` permission, and `capabilities/default.json` grants exactly those, plus
-  event listen/unlisten for the menu. **The webview holds no plugin permissions and not even
+  opening external links, UI error logging and app info. `build.rs` declares each command, which
+  generates an `allow-<command>` permission, and `capabilities/default.json` grants exactly those,
+  plus event listen/unlisten for the menu. **The webview holds no plugin permissions and not even
   `core:default`**: the updater, opener, store and log plugins are driven from Rust.
 - **Commands take raw input and validate it:** settings patches are `deny_unknown_fields`,
   secret keys follow a fixed pattern. They return `AppError`, which serialises to
@@ -163,6 +164,32 @@ differs:
   - `https:` links open in the system browser; every other scheme is dropped.
   - `window.open` never creates a window.
 - **`freezePrototype`** is on. Rust forbids `unsafe` code (`[lints.rust]`).
+
+## Logs
+
+A bug report should come with the log file, `Template Desktop Tauri.log`:
+
+| OS      | Location                                                                            |
+| ------- | ----------------------------------------------------------------------------------- |
+| macOS   | `~/Library/Logs/com.quriosapien.template-desktop-tauri/`                            |
+| Windows | `%LOCALAPPDATA%\com.quriosapien.template-desktop-tauri\logs\`                       |
+| Linux   | `~/.local/share/com.quriosapien.template-desktop-tauri/logs/` (or `$XDG_DATA_HOME`) |
+
+It starts over at 1 MB. Besides startup and internal errors, it records:
+
+- **UI errors** (`src/utils/ui-error.util.ts`): uncaught errors, unhandled promise rejections and
+  errors inside Vue components, sent through the `log_ui_error` command.
+  - Only the message, stack, Vue component/hook and route path are sent, each cut to a fixed
+    length. Response bodies, other error properties and the route's query never are.
+  - In production builds Vue replaces the hook name with a link to its error reference.
+  - Each distinct error is logged once a minute, and at most ten a minute, so a render loop can't
+    flood the file.
+- **Rust panics** (`panic_hook.rs`): the message, location and backtrace, written before the
+  release profile's `panic = "abort"` ends the app.
+  - Release binaries are stripped, so their backtraces have no function names; go by the location.
+  - A panic before the log plugin starts only reaches stderr.
+
+Error messages are logged as they are, so don't put secrets in them.
 
 ## Mock API vs. real backend
 

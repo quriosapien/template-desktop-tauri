@@ -5,16 +5,19 @@ mod commands;
 mod error;
 mod json_file;
 mod menu;
+mod panic_hook;
 mod window;
 
 use commands::{
     app_info, secrets, settings,
     settings::{SettingsStore, apply_theme},
-    shell, updates,
+    shell, ui_error, updates,
 };
 use tauri::Manager;
 
 pub fn run() {
+    panic_hook::install();
+
     tauri::Builder::default()
         // First: a second launch must hand over to the running instance before
         // anything else starts (and races it for the settings file).
@@ -28,6 +31,8 @@ pub fn run() {
         .plugin(
             tauri_plugin_log::Builder::new()
                 .level(log::LevelFilter::Info)
+                // The 40 kB default holds only a few stack traces, and rotation deletes the rest.
+                .max_file_size(1_000_000)
                 .build(),
         )
         // Used from Rust only (shell.rs); the webview holds no opener permission.
@@ -66,6 +71,7 @@ pub fn run() {
             updates::update_check,
             updates::update_install,
             shell::open_external,
+            ui_error::log_ui_error,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the Tauri application");

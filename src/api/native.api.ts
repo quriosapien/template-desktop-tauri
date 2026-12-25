@@ -40,6 +40,9 @@ export const nativeApi: NativeApi = {
   shell: {
     openExternal: (url) => call<void>('open_external', { url }),
   },
+  log: {
+    uiError: (report) => call<void>('log_ui_error', { report }),
+  },
   onMenuAction: (listener) => {
     // listen() is async; hand back a synchronous unsubscribe that works either way.
     const stop = listen<MenuAction>(MENU_ACTION_EVENT, (event) => listener(event.payload));

@@ -41,6 +41,7 @@ describe('nativeApi (Tauri)', () => {
     await nativeApi.updates.check();
     await nativeApi.updates.install();
     await nativeApi.shell.openExternal('https://example.com');
+    await nativeApi.log.uiError({ source: 'vue', message: 'boom' });
 
     expect(calls).toEqual([
       { cmd: 'app_info', payload: {} },
@@ -52,6 +53,7 @@ describe('nativeApi (Tauri)', () => {
       { cmd: 'update_check', payload: {} },
       { cmd: 'update_install', payload: {} },
       { cmd: 'open_external', payload: { url: 'https://example.com' } },
+      { cmd: 'log_ui_error', payload: { report: { source: 'vue', message: 'boom' } } },
     ]);
   });
 
