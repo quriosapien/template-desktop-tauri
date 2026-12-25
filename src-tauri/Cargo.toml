@@ -6,7 +6,7 @@ authors = ["quriosapien"]
 homepage = "https://github.com/quriosapien/template-desktop-tauri"
 repository = "https://github.com/quriosapien/template-desktop-tauri"
 edition = "2024"
-rust-version = "1.92"
+rust-version = "1.97"
 publish = false
 
 [lib]
