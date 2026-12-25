@@ -6,4 +6,5 @@ pub mod app_info;
 pub mod secrets;
 pub mod settings;
 pub mod shell;
+pub mod ui_error;
 pub mod updates;
