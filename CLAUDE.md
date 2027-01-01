@@ -89,7 +89,7 @@ the expected reason, then write the minimal code to pass.
 
 - Plugin or `core:default` permissions in the capability (see the layering rule).
 - `dangerousDisableAssetCspModification`, `csp: null`, or `unsafe-*` in the production CSP.
-- tauri-specta or other binding generators (pre-release; see ROADMAP), mobile targets, E2E
+- tauri-specta or other binding generators (not adopted yet; see ROADMAP), mobile targets, E2E
   tests, a tray, deep links: see ROADMAP.
 - `dotenv`, ESLint, Prettier.
 
